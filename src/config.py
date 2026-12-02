@@ -23,6 +23,8 @@ DEFAULTS = {
     "realtime_mode": False,
     # Ask GitHub once per launch whether a newer release exists.
     "check_for_updates": True,
+    # Subtitle text size: small/medium/large, see SUBTITLE_TEXT_SIZES.
+    "subtitle_text_size": "medium",
 }
 
 MODELS = {
@@ -48,6 +50,15 @@ MODEL_SUCCESSORS = {
     "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
     "gemini-3.5-flash": "gemini-3.6-flash",
 }
+
+
+def normalize_text_size(value):
+    """Subtitle text size as stored in the config: small/medium/large, medium for anything else."""
+    return value if value in SUBTITLE_TEXT_SIZES else "medium"
+
+
+# Subtitle font size in px per setting. Medium is the long-standing 15 px.
+SUBTITLE_TEXT_SIZES = {"small": 12, "medium": 15, "large": 19}
 
 
 def normalize_model(model, provider):
