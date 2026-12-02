@@ -16,7 +16,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "src"))
 
-from config import SOURCE_LANGUAGES, TARGET_LANGUAGES, MODELS, OVERLAY_OPACITY, normalize_model
+from config import SOURCE_LANGUAGES, TARGET_LANGUAGES, MODELS, OVERLAY_OPACITY, normalize_model, SUBTITLE_TEXT_SIZES, normalize_text_size
 from providers.openai import REALTIME_VOICES, realtime_voice
 
 _OVERLAY_PATH = os.path.join(
@@ -36,6 +36,8 @@ def _load_build_html():
         "TARGET_LANGUAGES": TARGET_LANGUAGES,
         "MODELS": MODELS,
         "normalize_model": normalize_model,
+        "SUBTITLE_TEXT_SIZES": SUBTITLE_TEXT_SIZES,
+        "normalize_text_size": normalize_text_size,
         "REALTIME_VOICES": REALTIME_VOICES,
         "realtime_voice": realtime_voice,
         "OVERLAY_OPACITY": OVERLAY_OPACITY,

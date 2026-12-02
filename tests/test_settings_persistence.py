@@ -31,7 +31,10 @@ def _overlay_save_settings(load_config, save_config):
     tree = ast.parse(open(_OVERLAY_PATH, encoding="utf-8").read())
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "TranslationOverlay")
     fn = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "_save_settings")
-    ns = {"load_config": load_config, "save_config": save_config}
+    from config import SUBTITLE_TEXT_SIZES, normalize_text_size
+    ns = {"load_config": load_config, "save_config": save_config,
+          "normalize_text_size": normalize_text_size,
+          "SUBTITLE_TEXT_SIZES": SUBTITLE_TEXT_SIZES}
     exec(compile(ast.Module(body=[fn], type_ignores=[]), _OVERLAY_PATH, "exec"), ns)
     return ns["_save_settings"]
 
@@ -74,7 +77,8 @@ def test_settings_dialog_keeps_values_saved_elsewhere(monkeypatch):
     save_settings = _overlay_save_settings(lambda: dict(on_disk), lambda c: written.append(dict(c)))
     stale = {"tts_enabled": False, "speech_level": 0.92, "target_lang": "tr",
              "translation_provider": "local"}
-    fake = SimpleNamespace(_config=stale, _on_settings_change=None)
+    fake = SimpleNamespace(_config=stale, _on_settings_change=None,
+                           _js=lambda func, arg: None)
 
     save_settings(
         fake, "openai", "sk-x", "", "", "gpt-6-luna", tts_provider="system")
