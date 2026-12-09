@@ -18,25 +18,43 @@ func isAppleSilicon() -> Bool {
     return sysctlbyname("hw.optional.arm64", &value, &size, nil, 0) == 0 && value == 1
 }
 
-let PYTHON_PATHS = ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+let MIN_PYTHON = (major: 3, minor: 11)
+let PYTHON_PATHS = [
+    "/opt/homebrew/bin/python3.13", "/opt/homebrew/bin/python3.12", "/opt/homebrew/bin/python3.11",
+    "/opt/homebrew/bin/python3",
+    "/usr/local/bin/python3.13", "/usr/local/bin/python3.12", "/usr/local/bin/python3.11",
+    "/usr/local/bin/python3",
+    "/usr/bin/python3",
+]
+
+func pythonRun(_ python: String, _ code: String) -> String? {
+    let p = Process()
+    p.launchPath = python
+    p.arguments = ["-c", code]
+    let out = Pipe()
+    p.standardOutput = out
+    p.standardError = FileHandle.nullDevice
+    do { try p.run() } catch { return nil }
+    p.waitUntilExit()
+    let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+    return text.trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+func findPython() -> String? {
+    let check = "import sys; print(sys.version_info >= (\(MIN_PYTHON.major), \(MIN_PYTHON.minor)))"
+    return PYTHON_PATHS.first {
+        FileManager.default.fileExists(atPath: $0) && pythonRun($0, check) == "True"
+    }
+}
 
 /// The Python the installer will use must itself be arm64: an Intel Python
 /// under Rosetta reports x86_64 and pip skips mlx-lm for it. No Python yet
 /// means Homebrew installs a native one.
 func pythonIsArm64() -> Bool {
-    guard let python = PYTHON_PATHS.first(where: { FileManager.default.fileExists(atPath: $0) }) else {
+    guard let python = findPython() else {
         return true
     }
-    let p = Process()
-    p.launchPath = python
-    p.arguments = ["-c", "import platform; print(platform.machine())"]
-    let out = Pipe()
-    p.standardOutput = out
-    p.standardError = FileHandle.nullDevice
-    do { try p.run() } catch { return false }
-    p.waitUntilExit()
-    let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-    return text.trimmingCharacters(in: .whitespacesAndNewlines) == "arm64"
+    return pythonRun(python, "import platform; print(platform.machine())") == "arm64"
 }
 
 func freeModeSupported() -> Bool {
@@ -402,7 +420,7 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
         let log = NSHomeDirectory() + "/Library/Logs/LiveTranslator.log"
 
         // Find python3
-        var python = PYTHON_PATHS.first { FileManager.default.fileExists(atPath: $0) }
+        var python = findPython()
 
         // No python found — install via Homebrew
         if python == nil {
@@ -415,10 +433,7 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
             if let brew = brew {
                 // Install Python via Homebrew
                 shell([brew, "install", "python@3.13"], log)
-                python = "/opt/homebrew/bin/python3"
-                if !FileManager.default.fileExists(atPath: python!) {
-                    python = "/usr/local/bin/python3"
-                }
+                python = findPython()
             } else {
                 // Install Homebrew first, then Python
                 setProgress(1, "Installing Homebrew...")
@@ -430,14 +445,14 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
                 if let newBrew = newBrew {
                     setProgress(2, "Installing Python...")
                     shell([newBrew, "install", "python@3.13"], log)
-                    python = "/opt/homebrew/bin/python3"
+                    python = findPython()
                 }
             }
 
             // Final check
-            if python == nil || !FileManager.default.fileExists(atPath: python!) {
+            if python == nil {
                 DispatchQueue.main.async {
-                    self.showError("Python 3.11+ is required but could not be installed.\n\nPlease install manually:\n  brew install python\n\nOr download from python.org")
+                    self.showError("Python \(MIN_PYTHON.major).\(MIN_PYTHON.minor)+ is required but could not be installed.\n\nPlease install manually:\n  brew install python\n\nOr download from python.org")
                 }
                 return
             }
@@ -446,7 +461,10 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
         let pythonBin = python!
 
         setProgress(5, "Creating Python environment...")
-        shell([pythonBin, "-m", "venv", venv], log)
+        guard shell([pythonBin, "-m", "venv", venv], log) == 0 else {
+            failInstall("Could not create the Python environment.")
+            return
+        }
         checkItem(0)
         setProgress(20, "Environment ready")
         Thread.sleep(forTimeInterval: 0.3)
@@ -454,7 +472,10 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
         setProgress(25, "Installing packages...")
         let pip = venv + "/bin/pip"
         let req = resourceDir + "/requirements.txt"
-        shell([pip, "install", "-q", "-r", req], log)
+        guard shell([pip, "install", "-q", "-r", req], log) == 0 else {
+            failInstall("Could not install the Python packages.")
+            return
+        }
         checkItem(1)
         setProgress(60, "Packages installed")
         Thread.sleep(forTimeInterval: 0.3)
@@ -473,7 +494,14 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
         DispatchQueue.main.async { self.showStep3() }
     }
 
-    func shell(_ args: [String], _ log: String, cwd: String? = nil) {
+    func failInstall(_ reason: String) {
+        DispatchQueue.main.async {
+            self.showError("\(reason)\n\nCheck your internet connection and try again.\nDetails: ~/Library/Logs/LiveTranslator.log")
+        }
+    }
+
+    @discardableResult
+    func shell(_ args: [String], _ log: String, cwd: String? = nil) -> Int32 {
         // Use /bin/bash -c with properly quoted args — most reliable
         let quoted = args.map { "'\($0.replacingOccurrences(of: "'", with: "'\\''"))'" }.joined(separator: " ")
         var cmd = quoted
@@ -488,6 +516,7 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
         do {
             try t.run()
             t.waitUntilExit()
+            return t.terminationStatus
         } catch {
             // Log error
             let errMsg = "Shell error: \(error)\nCommand: \(cmd)\n"
@@ -500,6 +529,7 @@ class SetupWindow: NSWindow, NSTextFieldDelegate {
                 fh.write(data)
                 fh.closeFile()
             }
+            return -1
         }
     }
 
