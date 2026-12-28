@@ -164,7 +164,7 @@ You can switch models, or delete a downloaded one, in **Settings**. The accuracy
 
 TranslateGemma is released by Google under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); it is downloaded from Hugging Face on first use, not bundled with the app.
 
-Free mode needs **Apple Silicon (M1 or later) and macOS 14 or later**. On Intel Macs the setup wizard asks for an API key instead.
+Free mode needs **Apple Silicon (M1 or later) and macOS 14 or later**. On Apple Silicon with macOS 13, the setup wizard asks for an API key instead. The app is built for Apple Silicon only and does not open on Intel Macs.
 
 ### On-device speech recognition
 
@@ -327,7 +327,8 @@ Once per launch the app asks GitHub (`api.github.com`) for the latest release, s
 
 ## Requirements
 
-- **macOS 13 (Ventura)** or later; **free mode: Apple Silicon and macOS 14** or later
+- **Apple Silicon (M1 or later)**; Intel Macs are not supported
+- **macOS 13 (Ventura)** or later; **free mode: macOS 14** or later
 - **Python 3.11+** (auto-installed via setup wizard if missing)
 - **Free mode:** 2.2 to 4.2 GB of disk for the translation model (6.7 GB for the large one)
 - **Optional:** an API key from [OpenAI](https://platform.openai.com), [Google Gemini](https://aistudio.google.com/apikey), or [Anthropic](https://console.anthropic.com) for cloud translation or realtime mode

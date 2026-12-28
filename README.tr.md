@@ -164,7 +164,7 @@ Modeli değiştirmek ya da indirilmiş bir modeli silmek için **Ayarlar**'ı ku
 
 TranslateGemma, Google tarafından [Gemma Kullanım Koşulları](https://ai.google.dev/gemma/terms) altında yayınlanır; uygulamayla birlikte gelmez, ilk kullanımda Hugging Face'ten indirilir.
 
-Ücretsiz mod için **Apple Silicon (M1 veya üzeri) ve macOS 14 veya üzeri** gerekir. Intel Mac'lerde kurulum sihirbazı bunun yerine API anahtarı ister.
+Ücretsiz mod için **Apple Silicon (M1 veya üzeri) ve macOS 14 veya üzeri** gerekir. macOS 13 kullanan Apple Silicon Mac'lerde kurulum sihirbazı bunun yerine API anahtarı ister. Uygulama yalnızca Apple Silicon için derlenir, Intel Mac'lerde açılmaz.
 
 ### Cihaz üzerinde konuşma tanıma
 
@@ -327,7 +327,8 @@ Uygulama her açılışta bir kez, güncellemeleri haber verebilmek için GitHub
 
 ## Gereksinimler
 
-- **macOS 13 (Ventura)** veya üzeri; **ücretsiz mod için Apple Silicon ve macOS 14** veya üzeri
+- **Apple Silicon (M1 veya üzeri)**; Intel Mac'ler desteklenmez
+- **macOS 13 (Ventura)** veya üzeri; **ücretsiz mod için macOS 14** veya üzeri
 - **Python 3.11+** (eksikse kurulum sihirbazı otomatik kurar)
 - **Ücretsiz mod:** çeviri modeli için 2,2 ile 4,2 GB arası disk alanı (büyük model için 6,7 GB)
 - **İsteğe bağlı:** bulut çevirisi ya da realtime modu için [OpenAI](https://platform.openai.com), [Google Gemini](https://aistudio.google.com/apikey) veya [Anthropic](https://console.anthropic.com) API anahtarı
