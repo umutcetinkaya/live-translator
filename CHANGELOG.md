@@ -17,6 +17,7 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Fixed
 
 - Setup no longer uses a Python older than 3.11, such as the 3.9 that comes with Apple's developer tools, which left the app unable to start. An existing environment built with one is rebuilt, and a failed install now shows an error instead of "All done!". Thanks to @antonyr.
+- The launcher and the setup wizard are built for macOS 13 and later, as documented. They were built for the macOS version of the build machine.
 
 ## [0.2.4] - 2026-11-21
 
