@@ -22,6 +22,7 @@ from PyObjCTools import AppHelper
 
 from config import (
     OVERLAY_OPACITY, SOURCE_LANGUAGES, TARGET_LANGUAGES, MODELS, normalize_model,
+    SUBTITLE_TEXT_SIZES, normalize_text_size,
     load_config, save_config,
 )
 from providers.openai import REALTIME_VOICES, realtime_voice
@@ -62,6 +63,8 @@ def _build_html(config, env=None):
     provider = config.get("translation_provider", "openai")
     tts_provider = config.get("tts_provider", "piper")
     tts_speed = config.get("tts_speed", 1.0)
+    text_size = normalize_text_size(config.get("subtitle_text_size", "medium"))
+    text_size_px = SUBTITLE_TEXT_SIZES[text_size]
     # OpenAI voices come from the Realtime API; a saved Speech API voice
     # (e.g. "nova") shows as the voice it is mapped to.
     chosen_openai = realtime_voice(config.get("tts_voice", ""))
@@ -100,6 +103,7 @@ def _build_html(config, env=None):
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { height: 100%%; }
+:root { --msg-font-size: %(text_size_px)spx; }
 body {
     background: transparent;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
@@ -231,7 +235,7 @@ body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radiu
 }
 
 .msg {
-    font-size: 15px;
+    font-size: var(--msg-font-size, 15px);
     line-height: 1.65;
     font-weight: 400;
     color: #e2e6da;
@@ -443,6 +447,16 @@ body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radiu
                 <div style="font-size:11px;margin-top:4px;color:rgba(255,255,255,0.45);">Free, runs on this Mac. Nothing is sent to an AI service.</div>
                 <button id="deleteModelBtn" class="btn-cancel" style="margin-top:8px;padding:6px 12px;font-size:11px;" onclick="deleteLocalModel()">Delete model</button>
             </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Display</div>
+            <label>Subtitle text size</label>
+            <select id="textSizeSelect">
+                <option value="small" %(text_small_sel)s>Small</option>
+                <option value="medium" %(text_medium_sel)s>Medium</option>
+                <option value="large" %(text_large_sel)s>Large</option>
+            </select>
         </div>
 
         <div class="section">
@@ -693,6 +707,10 @@ function openSettings() {
     document.getElementById('settings-overlay').classList.add('show');
 }
 
+function applyTextSize(px) {
+    document.documentElement.style.setProperty('--msg-font-size', px + 'px');
+}
+
 function closeSettings() {
     document.getElementById('settings-overlay').classList.remove('show');
 }
@@ -715,6 +733,7 @@ function saveSettings() {
         + '&ttsSpeed=' + encodeURIComponent(ttsSpeed)
         + '&ttsVoice=' + encodeURIComponent(ttsVoice)
         + '&systemVoice=' + encodeURIComponent(document.getElementById('systemVoice').value)
+        + '&textSize=' + encodeURIComponent(document.getElementById('textSizeSelect').value)
         + '&realtime=' + (document.getElementById('realtimeToggle').checked ? '1' : '0');
     closeSettings();
 }
@@ -772,6 +791,10 @@ initSettings();
             config.get("model", ""), config.get("translation_provider", "openai"))),
         "realtime_checked": "checked" if config.get("realtime_mode") else "",
         "realtime_warn_display": "block" if config.get("realtime_mode") else "none",
+        "text_size_px": text_size_px,
+        "text_small_sel": "selected" if text_size == "small" else "",
+        "text_medium_sel": "selected" if text_size == "medium" else "",
+        "text_large_sel": "selected" if text_size == "large" else "",
     }
 
 
@@ -813,6 +836,7 @@ class _NavDelegate(NSObject):
                 params.get("ttsVoice", "marin"),
                 params.get("realtime", "0"),
                 params.get("systemVoice", ""),
+                params.get("textSize", "medium"),
             )
         elif action == "deleteLocalModel":
             o._delete_local_model(params.get("model", ""))
@@ -926,7 +950,8 @@ class TranslationOverlay:
 
     def _save_settings(self, provider, openai_key, gemini_key, anthropic_key,
                        model, tts_provider="piper", tts_speed="1.0",
-                       tts_voice="marin", realtime="0", system_voice=""):
+                       tts_voice="marin", realtime="0", system_voice="",
+                       text_size="medium"):
         # Start from what is on disk: speech on/off, the speech level and the
         # languages are saved elsewhere while the app runs, and the copy loaded
         # at startup would write their old values back.
@@ -943,8 +968,11 @@ class TranslationOverlay:
         # Realtime is OpenAI-only: Anthropic has no audio API at all, and
         # Gemini's live-translate path is preview-tier.
         self._config["realtime_mode"] = (realtime == "1") and (provider == "openai")
+        self._config["subtitle_text_size"] = normalize_text_size(text_size)
         save_config(self._config)
         print(f"[Overlay] Settings saved (provider: {provider}, model: {model})")
+        # Resize the subtitles already on screen — no restart needed.
+        self._js("applyTextSize", SUBTITLE_TEXT_SIZES[self._config["subtitle_text_size"]])
         if self._on_settings_change:
             self._on_settings_change(self._config)
 
