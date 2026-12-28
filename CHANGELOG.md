@@ -7,6 +7,8 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-28
+
 ### Added
 
 - **Save Transcript…** in the 🌐 menu writes the session to a text file, each original followed by its translation. Nothing is written unless you save. Not available in realtime mode yet.
@@ -125,7 +127,8 @@ Live Translator is now free: translation and speech run on the Mac, with no acco
 - Text-to-speech with Piper (offline) or OpenAI voices.
 - Setup wizard and in-app settings.
 
-[Unreleased]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.1...v0.2.2

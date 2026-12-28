@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/umutcetinkaya/live-translator/releases/latest/download/LiveTranslator-v0.2.4-macOS.dmg">
+  <a href="https://github.com/umutcetinkaya/live-translator/releases/latest/download/LiveTranslator-v0.2.5-macOS.dmg">
     <img src="https://img.shields.io/badge/⬇_Download_for_Mac-free-brightgreen?style=for-the-badge&logo=apple&logoColor=white" alt="Download" height="36">
   </a>
   &nbsp;&nbsp;
@@ -96,6 +96,8 @@ System Audio  →  Speech Recognition  →  Translation              →  Overla
 
 ## What's new in v0.2
 
+**v0.2.5** saves the session transcript to a text file, adds a subtitle text size setting, and fixes setup on Macs that only have Apple's older Python.
+
 **v0.2.4** remembers the speech level between launches and stops Settings from undoing changes made elsewhere.
 
 **v0.2.3** adds Turkish, Dutch and Polish as spoken languages (Dutch and Polish as targets too) and tells you in the 🌐 menu when a new version is available.
@@ -117,7 +119,7 @@ Read the full story in **[What's new](WHATS-NEW.md)**, or every change in the **
 
 ### Option 1: DMG (Recommended)
 
-<a href="https://github.com/umutcetinkaya/live-translator/releases/latest/download/LiveTranslator-v0.2.4-macOS.dmg">
+<a href="https://github.com/umutcetinkaya/live-translator/releases/latest/download/LiveTranslator-v0.2.5-macOS.dmg">
   <img src="https://img.shields.io/badge/⬇_Download_DMG-brightgreen?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG">
 </a>
 
