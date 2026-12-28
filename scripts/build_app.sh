@@ -64,7 +64,10 @@ cp scripts/download_models.sh "${APP_DIR}/Contents/Resources/scripts/"
 # committed binary the same timestamp, so a "newer than" check would ship a
 # stale wizard.
 echo "  Compiling setup wizard..."
-swiftc -O -o scripts/setup_wizard scripts/setup_wizard.swift -framework Cocoa
+# Without a target, both compilers build for the macOS of this machine and the
+# app may not open on older ones. Keep in step with LSMinimumSystemVersion.
+MIN_MACOS="13.0"
+swiftc -O -target "$(uname -m)-apple-macos${MIN_MACOS}" -o scripts/setup_wizard scripts/setup_wizard.swift -framework Cocoa
 cp scripts/setup_wizard "${APP_DIR}/Contents/Resources/scripts/"
 
 # Piper voices are not bundled: the app downloads the one it needs on first
@@ -136,7 +139,7 @@ mv "${APP_DIR}/Contents/MacOS/launcher" "${APP_DIR}/Contents/Resources/launcher.
 chmod +x "${APP_DIR}/Contents/Resources/launcher.sh"
 
 # Compile native C launcher
-cc -O2 -o "${APP_DIR}/Contents/MacOS/launcher" "${PROJECT_DIR}/scripts/launcher.c"
+cc -O2 -mmacosx-version-min="${MIN_MACOS}" -o "${APP_DIR}/Contents/MacOS/launcher" "${PROJECT_DIR}/scripts/launcher.c"
 
 
 # Code sign with Developer ID
