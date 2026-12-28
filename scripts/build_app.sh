@@ -97,7 +97,11 @@ if [ -f "${CONFIG}" ]; then
 fi
 
 if [ -f "${VENV}/bin/python" ]; then
-    HAS_VENV=true
+    if "${VENV}/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+        HAS_VENV=true
+    else
+        rm -rf "${VENV}" "${SUPPORT}/requirements.sha1"
+    fi
 fi
 
 # Need setup?
