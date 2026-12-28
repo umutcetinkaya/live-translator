@@ -62,7 +62,7 @@ Yes, once the translation model is downloaded, for every language your Mac recog
 
 ### Which Macs are supported?
 
-The free mode needs a Mac with Apple Silicon (M1 or later) and macOS 14 or later. On Intel Macs, Live Translator still works with your own API key.
+The free mode needs a Mac with Apple Silicon (M1 or later) and macOS 14 or later. On macOS 13, Live Translator still works with your own API key. Intel Macs are not supported.
 
 ### How good is it compared with GPT or Gemini?
 
