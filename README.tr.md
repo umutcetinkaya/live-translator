@@ -91,6 +91,7 @@ Sistem sesi        →  Konuşma tanıma   →  Çeviri                  →  Pa
 - **İsteğe bağlı realtime modu**: OpenAI'ın Realtime Translation modeliyle daha düşük gecikme; ses sağlayıcıya aktarılır
 - **Otomatik toparlanma**: bir watchdog takılmaları tespit edip düzeltir
 - **Menü çubuğu uygulaması**: 🌐 simgesiyle sessizce çalışır
+- **Transkripti kaydetme**: bir konuşmayı ya da toplantıyı, her cümlenin orijinali ve çevirisiyle metin dosyası olarak saklayın (realtime modunda yok)
 - **Güncelleme bildirimi**: yeni sürüm çıktığında 🌐 menüsünde görünür
 
 ## v0.2'de neler yeni
@@ -189,7 +190,7 @@ macOS her dil için temel bir sesle gelir. Çok daha doğal bir ses için **Sist
 | TTS Off / On | Seslendirmeyi açar/kapatır (uygulama yeniden açıldığında hatırlanır) |
 | Clear | Çeviri geçmişini sıfırlar |
 | ✕ | Çıkış |
-| Menü çubuğu 🌐 | Duraklat, Göster/Gizle, Çıkış |
+| Menü çubuğu 🌐 | Duraklat, Göster/Gizle, Transkripti Kaydet, Çıkış |
 
 ## Seslendirme (TTS)
 
@@ -256,6 +257,7 @@ live-translator/
 │   ├── audio_capture.py         # ScreenCaptureKit ile sistem sesi
 │   ├── speech_recognizer.py     # SFSpeechRecognizer + watchdog
 │   ├── segmenter.py             # Bir cümlenin ne zaman bittiğine karar verir
+│   ├── transcript.py            # Kaydedilen transkriptin metni
 │   ├── translator.py            # Cümle cümle çeviri
 │   ├── providers/               # local (MLX) · openai · gemini · claude
 │   │                            # sistem sesi · piper · realtime
@@ -296,6 +298,7 @@ Ayarlar `~/.live-translator.json` dosyasında tutulur ve uygulama içindeki Ayar
   "tts_speed": 1.0,
   "realtime_mode": false,
   "check_for_updates": true,
+  "subtitle_text_size": "medium",
   "openai_api_key": "",
   "gemini_api_key": "",
   "anthropic_api_key": ""

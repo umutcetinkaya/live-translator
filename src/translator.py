@@ -54,6 +54,7 @@ class AITranslator:
         self._source_buffer = ""
         self._committed = ""          # frozen translation — never rewritten
         self._committed_source = ""   # source already translated
+        self._pairs = []              # (source, translation) of each piece
         self._running = False
         self._worker = None
         print(f"[Translator] {self._config.get('model')} ready")
@@ -85,6 +86,20 @@ class AITranslator:
             self._source_buffer = ""
             self._committed = ""
             self._committed_source = ""
+            self._pairs = []
+
+    def transcript(self):
+        """(source, translation) pairs so far, for saving to a file.
+
+        Speech still waiting to be translated comes last, with an empty
+        translation, so what was said is never missing from the file."""
+        with self._lock:
+            pairs = list(self._pairs)
+            if self._source_buffer.startswith(self._committed_source):
+                rest = self._source_buffer[len(self._committed_source):].strip()
+                if rest:
+                    pairs.append((rest, ""))
+            return pairs
 
     def _lang_name(self):
         return LANGUAGE_NAMES.get(self._target_lang, self._target_lang)
@@ -111,6 +126,10 @@ class AITranslator:
         spoken far behind the picture. Translation picks up from here."""
         with self._lock:
             settled, _tail = stable_prefix(self._source_buffer)
+            if settled.startswith(self._committed_source):
+                skipped = settled[len(self._committed_source):].strip()
+                if skipped:
+                    self._pairs.append((skipped, ""))
             self._committed_source = settled
 
     def on_speech_pause(self):
@@ -136,8 +155,10 @@ class AITranslator:
         if not settled.startswith(self._committed_source):
             # Recognition rewrote history — what we committed no longer
             # corresponds to what was said, so start over.
-            self._committed_source = ""
-            self._committed = ""
+            with self._lock:
+                self._committed_source = ""
+                self._committed = ""
+                self._pairs = []
 
         new = settled[len(self._committed_source):].strip()
         if not new:
@@ -159,8 +180,10 @@ class AITranslator:
         if not piece:
             return
         self._last_error = None
-        self._committed = (self._committed + " " + piece).strip()
-        self._committed_source = settled
+        with self._lock:
+            self._committed = (self._committed + " " + piece).strip()
+            self._committed_source = settled
+            self._pairs.append((new, piece))
         print(f"[Translator] +{len(piece.split())}w "
               f"(total {len(self._committed.split())}w)")
         if self._on_full_update:

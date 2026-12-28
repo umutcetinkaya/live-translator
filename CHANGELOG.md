@@ -7,6 +7,15 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- **Save Transcript…** in the 🌐 menu writes the session to a text file, each original followed by its translation. Nothing is written unless you save. Not available in realtime mode yet.
+- Subtitle text size setting (Small, Medium, Large), applied right away. Thanks to @zaytrillinaudio.
+
+### Fixed
+
+- Setup no longer uses a Python older than 3.11, such as the 3.9 that comes with Apple's developer tools, which left the app unable to start. An existing environment built with one is rebuilt, and a failed install now shows an error instead of "All done!". Thanks to @antonyr.
+
 ## [0.2.4] - 2026-11-21
 
 ### Fixed

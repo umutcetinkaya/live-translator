@@ -10,12 +10,14 @@ sys.path.insert(0, os.path.join(_BASE, "src"))
 import objc
 from AppKit import (
     NSApplication,
+    NSAlert,
     NSApp,
     NSStatusBar,
     NSMenu,
     NSMenuItem,
     NSVariableStatusItemLength,
     NSObject,
+    NSSavePanel,
     NSApplicationActivationPolicyAccessory,
 )
 import threading
@@ -23,6 +25,7 @@ import threading
 from overlay import TranslationOverlay
 from pipeline import TranslationPipeline
 from config import load_config, save_config
+from transcript import default_filename, format_transcript
 from update_check import app_version, check_for_update
 
 
@@ -114,6 +117,12 @@ class AppDelegate(NSObject):
         show_hide.setTarget_(self)
         menu.addItem_(show_hide)
 
+        save = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
+            "Save Transcript…", "saveTranscript:", "s"
+        )
+        save.setTarget_(self)
+        menu.addItem_(save)
+
         menu.addItem_(NSMenuItem.separatorItem())
 
         quit_item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
@@ -176,6 +185,33 @@ class AppDelegate(NSObject):
             self._overlay.hide()
         else:
             self._overlay.show()
+
+    def validateMenuItem_(self, item):
+        if item.action() == "saveTranscript:":
+            return bool(self._pipeline and self._pipeline.transcript())
+        return True
+
+    @objc.IBAction
+    def saveTranscript_(self, sender):
+        # Taken before the panel opens: speech goes on while it is up, and
+        # the file should end where the user chose to save.
+        pairs = self._pipeline.transcript() if self._pipeline else []
+        if not pairs:
+            return
+        panel = NSSavePanel.savePanel()
+        panel.setNameFieldStringValue_(default_filename())
+        # A menu bar app is not active, so the panel would open behind others.
+        NSApp.activateIgnoringOtherApps_(True)
+        if panel.runModal() != 1:  # NSModalResponseOK
+            return
+        try:
+            with open(panel.URL().path(), "w", encoding="utf-8") as f:
+                f.write(format_transcript(pairs))
+        except OSError as e:
+            alert = NSAlert.alloc().init()
+            alert.setMessageText_("Could not save the transcript")
+            alert.setInformativeText_(e.strerror or str(e))
+            alert.runModal()
 
     @objc.IBAction
     def quitApp_(self, sender):

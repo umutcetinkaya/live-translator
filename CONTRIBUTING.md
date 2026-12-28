@@ -58,6 +58,7 @@ src/
 ├── audio_capture.py       # ScreenCaptureKit system audio
 ├── speech_recognizer.py   # SFSpeechRecognizer + watchdog
 ├── segmenter.py           # Splits the transcript into finished sentences
+├── transcript.py          # Text of a saved transcript
 ├── translator.py          # Sends sentences to the translation provider
 ├── pipeline.py            # Orchestrator (capture, recognition, translation, speech)
 ├── overlay.py             # WebKit UI panel and settings

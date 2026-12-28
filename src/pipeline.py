@@ -244,6 +244,14 @@ class TranslationPipeline:
         self._last_tts_text = ""
         self._translator.clear()
 
+    def transcript(self):
+        """(source, translation) pairs of this session, for saving.
+
+        Empty in realtime mode: that text goes straight to the overlay."""
+        if self._realtime_mode:
+            return []
+        return self._translator.transcript()
+
     @property
     def tts_enabled(self):
         return self._tts.enabled

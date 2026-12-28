@@ -91,6 +91,7 @@ System Audio  →  Speech Recognition  →  Translation              →  Overla
 - **Optional realtime mode**: lower latency via OpenAI's Realtime Translation model; audio is streamed to the provider
 - **Auto-recovery**: a watchdog detects and recovers from stuck states
 - **Menu bar app**: runs quietly with a 🌐 icon
+- **Save the transcript**: keep a talk or a call as a text file, each original with its translation (not in realtime mode)
 - **Update notice**: when a new release is out, the 🌐 menu shows it
 
 ## What's new in v0.2
@@ -189,7 +190,7 @@ macOS ships a basic voice per language. For a much more natural one, open **Syst
 | TTS Off / On | Toggle text-to-speech (remembered between launches) |
 | Clear | Reset translation history |
 | ✕ | Quit |
-| Menu bar 🌐 | Pause, Show/Hide, Quit |
+| Menu bar 🌐 | Pause, Show/Hide, Save Transcript, Quit |
 
 ## Text-to-Speech
 
@@ -256,6 +257,7 @@ live-translator/
 │   ├── audio_capture.py         # ScreenCaptureKit system audio
 │   ├── speech_recognizer.py     # SFSpeechRecognizer + watchdog
 │   ├── segmenter.py             # Decides when a sentence is finished
+│   ├── transcript.py            # Text of a saved transcript
 │   ├── translator.py            # Sentence-by-sentence translation
 │   ├── providers/               # local (MLX) · openai · gemini · claude
 │   │                            # system voice · piper · realtime
@@ -296,6 +298,7 @@ Settings are stored in `~/.live-translator.json` and can be changed from the in-
   "tts_speed": 1.0,
   "realtime_mode": false,
   "check_for_updates": true,
+  "subtitle_text_size": "medium",
   "openai_api_key": "",
   "gemini_api_key": "",
   "anthropic_api_key": ""
