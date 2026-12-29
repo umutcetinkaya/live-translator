@@ -7,9 +7,11 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-29
+
 ### Fixed
 
-- After a pause, the last words of a translation could disappear from the subtitles and saved transcript, then be spoken again when speech resumed.
+- After a pause, the last words of a translation could disappear from the subtitles and saved transcript, then be spoken again when speech resumed. Thanks to @langrenlibai.
 
 ## [0.2.5] - 2026-12-28
 
@@ -132,7 +134,8 @@ Live Translator is now free: translation and speech run on the Mac, with no acco
 - Text-to-speech with Piper (offline) or OpenAI voices.
 - Setup wizard and in-app settings.
 
-[Unreleased]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/umutcetinkaya/live-translator/compare/v0.2.2...v0.2.3
