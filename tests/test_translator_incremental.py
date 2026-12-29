@@ -203,6 +203,48 @@ def test_pause_does_not_retranslate_committed_text(monkeypatch):
     assert not prov.translate_segment.called
 
 
+def test_poll_after_pause_keeps_the_translated_tail(monkeypatch):
+    seen = []
+    t, prov = _make(monkeypatch, ["First", "Tail", "Next"], seen.append)
+    source = " ".join(f"word{i}" for i in range(30))
+    t.update_source(source)
+    t._translate_pending()
+    t.on_speech_pause()
+    pairs = t.transcript()
+    assert seen == ["First", "First Tail"]
+
+    t._translate_pending()
+    t.update_source(source + " more words")
+    t._translate_pending()
+    assert prov.translate_segment.call_count == 2
+    assert seen == ["First", "First Tail"]
+    assert t.transcript() == pairs + [("more words", "")]
+
+    t.on_speech_pause()
+    assert prov.translate_segment.call_args.args[0] == "more words"
+    assert seen[-1] == "First Tail Next"
+
+
+def test_poll_after_pause_can_advance_past_extra_spaces(monkeypatch):
+    t, prov = _make(monkeypatch)
+    # The segmenter joins sentences with one space, so even the longer
+    # utterance can have fewer characters than the text at the pause.
+    t.update_source("One.     Two")
+    t.on_speech_pause()
+    t.update_source("One.     Two A.")
+    t._translate_pending()
+    assert prov.translate_segment.call_args.args[0].endswith("A.")
+
+
+def test_poll_after_pause_still_handles_a_rewritten_tail(monkeypatch):
+    t, _ = _make(monkeypatch, ["Full", "First"])
+    t.update_source("First sentence. original tail")
+    t.on_speech_pause()
+    t.update_source("First sentence. revised tail")
+    t._translate_pending()
+    assert t.transcript() == [("First sentence.", "First"), ("revised tail", "")]
+
+
 def test_skip_backlog_commits_without_translating():
     # Model inerken biriken konuşma atlanır; sonra sadece yeni konuşma çevrilir
     from unittest.mock import MagicMock

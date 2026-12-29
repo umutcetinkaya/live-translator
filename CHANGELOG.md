@@ -7,6 +7,10 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- After a pause, the last words of a translation could disappear from the subtitles and saved transcript, then be spoken again when speech resumed.
+
 ## [0.2.5] - 2026-12-28
 
 ### Added

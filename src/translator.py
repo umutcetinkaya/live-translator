@@ -153,6 +153,12 @@ class AITranslator:
             return
 
         if not settled.startswith(self._committed_source):
+            # A pause can commit more than the next regular poll considers
+            # stable. Compare content, since stable_prefix can collapse spaces.
+            if source.startswith(self._committed_source):
+                committed = " ".join(self._committed_source.split())
+                if committed.startswith(" ".join(settled.split())):
+                    return
             # Recognition rewrote history — what we committed no longer
             # corresponds to what was said, so start over.
             with self._lock:
